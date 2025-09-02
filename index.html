@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infografía Interactiva de Bases de Datos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Cyberpunk/Miami Vice (Dark Slate, Electric Pink, Neon Blue, Vivid Purple) -->
+    <!-- Application Structure Plan: The application uses a fixed sidebar for primary navigation and a main content area that displays one topic at a time. This structure was chosen to provide a clear and persistent map of the report's content, allowing users to easily navigate between different sections without scrolling. This non-linear, organized approach makes the information highly digestible and accessible, which is ideal for a conceptual overview. Key interactions, like the timeline and the data quality chart, are contained within their respective sections to encourage focused exploration. -->
+    <!-- Visualization & Content Choices: 1. DIKW Hierarchy: Report Info -> Transformation process. Goal -> Organize. Viz -> HTML/CSS flow diagram. Interaction -> None. Justification -> Visually shows the progression from data to knowledge more effectively than a list. Library -> Tailwind. 2. History: Report Info -> Key dates. Goal -> Show Change. Viz -> Interactive timeline. Interaction -> Click event on dates to show details. Justification -> More engaging than a static list, encourages user exploration. Library -> Vanilla JS. 3. Data Quality: Report Info -> Quality dimensions. Goal -> Compare/Organize. Viz -> Radar Chart. Interaction -> Button to toggle between data profiles. Justification -> Visualizes multi-dimensional abstract concepts, making them easier to compare and understand. Library -> Chart.js. 4. Pros/Cons: Report Info -> Advantages/Disadvantages. Goal -> Compare. Viz -> Two-column layout with icons. Interaction -> Hover effects. Justification -> A universally understood and clear format for direct comparison. Library -> Tailwind. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1C1C2C;
+            color: #E0E0E0;
+        }
+        .nav-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .nav-link.active {
+            background-color: #FF007F;
+            color: #FFFFFF;
+            font-weight: 600;
+        }
+        .nav-link:not(.active):hover {
+            background-color: #D10069;
+            color: #E0E0E0;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .timeline-item.active .timeline-content {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+         @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <aside class="w-full md:w-64 bg-[#2B2B3B] p-4 md:p-6 sticky top-0 h-auto md:h-screen shadow-md">
+            <h1 class="text-2xl font-bold text-[#00FFFF] mb-6">Bases de Datos</h1>
+            <nav id="navigation" class="flex flex-row md:flex-col gap-2 flex-wrap">
+                <a href="#conceptos" class="nav-link p-3 rounded-lg text-left w-full">1. Conceptos Fundamentales</a>
+                <a href="#historia" class="nav-link p-3 rounded-lg text-left w-full">2. Historia y Modelos</a>
+                <a href="#calidad" class="nav-link p-3 rounded-lg text-left w-full">3. Calidad y Fuentes</a>
+                <a href="#ventajas" class="nav-link p-3 rounded-lg text-left w-full">4. Ventajas y Desventajas</a>
+                <a href="#componentes" class="nav-link p-3 rounded-lg text-left w-full">5. Componentes y Herramientas</a>
+                <a href="#importancia" class="nav-link p-3 rounded-lg text-left w-full">6. Importancia</a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 md:p-10">
+            <div id="conceptos" class="content-section">
+                <h2 class="text-3xl font-bold text-[#FF007F] mb-6">Conceptos Fundamentales</h2>
+                <p class="mb-8 text-lg text-gray-400">Esta sección introduce las ideas clave que definen qué es una base de datos, cómo se almacena la información y la importante jerarquía que transforma simples datos en conocimiento valioso. Comprender estos fundamentos es el primer paso para apreciar el poder de las bases de datos.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                    <div class="bg-[#2B2B3B] p-6 rounded-xl shadow-sm border border-gray-700">
+                        <h3 class="text-xl font-semibold mb-3 text-[#00FFFF]">Base de Datos</h3>
+                        <p>Es un conjunto organizado de datos estructurados que permite un acceso, gestión y actualización eficientes.</p>
+                    </div>
+                    <div class="bg-[#2B2B3B] p-6 rounded-xl shadow-sm border border-gray-700">
+                        <h3 class="text-xl font-semibold mb-3 text-[#00FFFF]">Almacenamiento</h3>
+                        <p class="mb-2">Las opciones incluyen ficheros y bases de datos.</p>
+                        <ul class="list-disc list-inside text-gray-300">
+                            <li><span class="font-medium text-[#FF007F]">Ficheros planos:</span> texto legible (.txt, .csv).</li>
+                            <li><span class="font-medium text-[#FF007F]">Ficheros binarios:</span> datos no legibles directamente.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-[#2B2B3B] p-8 rounded-xl shadow-sm border border-gray-700">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-[#00FFFF]">Jerarquía DIKW</h3>
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-center">
+                        <div class="p-4 rounded-lg bg-blue-900 border-2 border-blue-600">
+                            <h4 class="font-bold text-blue-300">Dato</h4>
+                            <p class="text-sm text-blue-200">Hecho concreto y discreto</p>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-500 mx-2">→</div>
+                        <div class="p-4 rounded-lg bg-green-900 border-2 border-green-600">
+                            <h4 class="font-bold text-green-300">Información</h4>
+                            <p class="text-sm text-green-200">Mensaje con sentido</p>
+                        </div>
+                        <div class="text-2xl font-bold text-gray-500 mx-2">→</div>
+                        <div class="p-4 rounded-lg bg-purple-900 border-2 border-purple-600">
+                            <h4 class="font-bold text-purple-300">Conocimiento</h4>
+                            <p class="text-sm text-purple-200">Experiencia + Contexto</p>
+                        </div>
+                    </div>
+                    <p class="text-center mt-4 text-gray-400">Esta jerarquía ilustra cómo los datos crudos se transforman en información útil y, finalmente, en conocimiento aplicable a través de procesos como contextualización, cálculo y comparación.</p>
+                </div>
+            </div>
+
+            <div id="historia" class="content-section">
+                <h2 class="text-3xl font-bold text-[#FF007F] mb-6">Historia y Modelos</h2>
+                <p class="mb-8 text-lg text-gray-400">Viaja en el tiempo para ver cómo han evolucionado las bases de datos y explora los diferentes modelos estructurales que definen cómo se organizan los datos. Desde las primeras estructuras jerárquicas hasta los flexibles modelos actuales, cada etapa ha sido clave en la era de la información.</p>
+
+                <div class="bg-[#2B2B3B] p-8 rounded-xl shadow-sm border border-gray-700 mb-10">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-[#00FFFF]">Evolución Histórica</h3>
+                    <div id="timeline" class="relative flex justify-between items-center w-full max-w-2xl mx-auto">
+                        <div class="absolute top-1/2 left-0 w-full h-1 bg-[#4A156B] -translate-y-1/2"></div>
+                        <div class="timeline-item relative z-10" data-content="timeline-1960">
+                            <button class="w-8 h-8 rounded-full bg-[#FF007F] text-white flex items-center justify-center font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#00FFFF]">60s</button>
+                        </div>
+                        <div class="timeline-item relative z-10" data-content="timeline-1970">
+                            <button class="w-8 h-8 rounded-full bg-[#FF007F] text-white flex items-center justify-center font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#00FFFF]">70s</button>
+                        </div>
+                        <div class="timeline-item relative z-10" data-content="timeline-1980">
+                            <button class="w-8 h-8 rounded-full bg-[#FF007F] text-white flex items-center justify-center font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#00FFFF]">80s</button>
+                        </div>
+                         <div class="timeline-item relative z-10" data-content="timeline-internet">
+                            <button class="w-8 h-8 rounded-full bg-[#FF007F] text-white flex items-center justify-center font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#00FFFF]">Hoy</button>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center p-4 bg-gray-800 rounded-lg min-h-[60px]">
+                        <p id="timeline-content-display" class="text-gray-300">Haz clic en una década para ver los detalles.</p>
+                        <div id="timeline-1960" class="hidden"><span class="font-semibold text-[#00FFFF]">1960s:</span> Modelos jerárquico y en red.</div>
+                        <div id="timeline-1970" class="hidden"><span class="font-semibold text-[#00FFFF]">1970s:</span> Nace el modelo relacional (Codd).</div>
+                        <div id="timeline-1980" class="hidden"><span class="font-semibold text-[#00FFFF]">1980-1990:</span> Auge de las bases orientadas a objetos.</div>
+                        <div id="timeline-internet" class="hidden"><span class="font-semibold text-[#00FFFF]">Era de Internet:</span> Desarrollo de bases distribuidas y NoSQL.</div>
+                    </div>
+                </div>
+
+                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-[#2B2B3B] p-6 rounded-xl shadow-sm border border-gray-700">
+                        <h3 class="text-xl font-semibold mb-3 text-[#00FFFF]">Jerárquico</h3>
+                        <p class="text-gray-300">Estructura de árbol (Padre-Hijos). Ejemplo: XML.</p>
+                    </div>
+                    <div class="bg-[#2B2B3B] p-6 rounded-xl shadow-sm border border-gray-700">
+                        <h3 class="text-xl font-semibold mb-3 text-[#00FFFF]">Relacional</h3>
+                        <p class="text-gray-300">Basado en tablas (filas/columnas). Usa SQL. Ejemplo: .mdb.</p>
+                    </div>
+                    <div class="bg-[#2B2B3B] p-6 rounded-xl shadow-sm border border-gray-700">
+                        <h3 class="text-xl font-semibold mb-3 text-[#00FFFF]">Orientado a Objetos</h3>
+                        <p class="text-gray-300">Combina datos y métodos. Ejemplo: JSON.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="calidad" class="content-section">
+                <h2 class="text-3xl font-bold text-[#FF007F] mb-6">Calidad y Fuentes de Datos</h2>
+                <p class="mb-8 text-lg text-gray-400">La utilidad de una base de datos depende de la calidad de sus datos. Aquí puedes explorar las dimensiones que definen la calidad de los datos y de dónde provienen. Interactúa con la gráfica para visualizar cómo se ve un perfil de datos de alta vs. baja calidad.</p>
+
+                <div class="bg-[#2B2B3B] p-8 rounded-xl shadow-sm border border-gray-700 mb-10">
+                     <h3 class="text-2xl font-semibold text-center mb-2 text-[#00FFFF]">Dimensiones de Calidad</h3>
+                     <p class="text-center text-gray-400 mb-4">Visualiza la diferencia entre un conjunto de datos de alta y baja calidad.</p>
+                     <div class="chart-container">
+                        <canvas id="qualityChart"></canvas>
+                    </div>
+                    <div class="text-center mt-4">
+                        <button id="toggleQualityBtn" class="bg-[#FF007F] text-white font-semibold py-2 px-4 rounded-lg hover:bg-[#D10069] transition-colors">Cambiar a Calidad Baja</button>
+                    </div>
+                </div>
+
+                <div class="bg-[#2B2B3B] p-8 rounded-xl shadow-sm border border-gray-700">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-[#00FFFF]">Fuentes de Información</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-center text-[#E0E0E0]">
+                        <div class="bg-gray-800 p-4 rounded-lg">Captura manual (encuestas)</div>
+                        <div class="bg-gray-800 p-4 rounded-lg">Documentos estructurados</div>
+                        <div class="bg-gray-800 p-4 rounded-lg">Salidas de aplicaciones</div>
+                        <div class="bg-gray-800 p-4 rounded-lg">Sensores (biométricos, etc.)</div>
+                        <div class="bg-gray-800 p-4 rounded-lg">Datos públicos (APIs)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ventajas" class="content-section">
+                <h2 class="text-3xl font-bold text-[#FF007F] mb-6">Ventajas y Desventajas</h2>
+                <p class="mb-8 text-lg text-gray-400">Toda tecnología tiene sus pros y sus contras. Esta sección ofrece una comparación directa de los beneficios de usar bases de datos, como la seguridad y la consistencia, frente a los desafíos que presentan, como los costos y la necesidad de personal especializado.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-[#103010] p-6 rounded-xl border-2 border-[#32CD32]">
+                        <h3 class="text-2xl font-semibold text-[#32CD32] mb-4">✔ Ventajas</h3>
+                        <ul class="space-y-3 text-gray-300">
+                            <li>Menos redundancia</li>
+                            <li>Mejor seguridad</li>
+                            <li>Compartición multiusuario</li>
+                            <li>Manejo de grandes volúmenes</li>
+                            <li>Integridad y consistencia</li>
+                        </ul>
+                    </div>
+                    <div class="bg-[#301010] p-6 rounded-xl border-2 border-[#FF4500]">
+                        <h3 class="text-2xl font-semibold text-[#FF4500] mb-4">✘ Desventajas</h3>
+                        <ul class="space-y-3 text-gray-300">
+                            <li>Requiere HW/SW especializado</li>
+                            <li>Requiere personal capacitado</li>
+                            <li>Coste de implementación</li>
+                            <li>Coste de mantenimiento</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div id="componentes" class="content-section">
+                <h2 class="text-3xl font-bold text-[#FF007F] mb-6">Componentes y Herramientas</h2>
+                <p class="mb-8 text-lg text-gray-400">Descubre qué hay "debajo del capó" de una base de datos. Explora los componentes esenciales que la conforman y conoce los Sistemas Gestores de Bases de Datos (DBMS) más populares que actúan como el motor para interactuar con los datos.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                    <div class="bg-[#2B2B3B] p-6 rounded-xl shadow-sm border border-gray-700">
+                        <h3 class="text-xl font-semibold mb-3 text-[#00FFFF]">Componentes de una BD</h3>
+                        <ul class="list-disc list-inside text-gray-300">
+                            <li><span class="font-medium text-[#FF007F]">Datos del usuario:</span> atributos, registros, etc.</li>
+                            <li><span class="font-medium text-[#FF007F]">Metadatos:</span> estructura de tablas y columnas.</li>
+                            <li><span class="font-medium text-[#FF007F]">Índices:</span> para búsqueda eficiente.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-[#2B2B3B] p-6 rounded-xl shadow-sm border border-gray-700">
+                        <h3 class="text-xl font-semibold mb-3 text-[#00FFFF]">DBMS/SGBD</h3>
+                        <p class="text-gray-300">Es la interfaz (motor) entre el usuario y la base de datos. Permite crear tablas, consultas, reportes, etc.</p>
+                    </div>
+                </div>
+
+                <div class="bg-[#2B2B3B] p-8 rounded-xl shadow-sm border border-gray-700">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-[#00FFFF]">Herramientas (SGBD) Populares</h3>
+                    <div class="flex flex-wrap justify-center gap-4 text-center text-[#E0E0E0]">
+                        <span class="bg-[#FF007F] text-white font-semibold py-2 px-4 rounded-full">MySQL</span>
+                        <span class="bg-[#FF007F] text-white font-semibold py-2 px-4 rounded-full">PostgreSQL</span>
+                        <span class="bg-[#FF007F] text-white font-semibold py-2 px-4 rounded-full">Oracle</span>
+                        <span class="bg-[#FF007F] text-white font-semibold py-2 px-4 rounded-full">SQL Server</span>
+                        <span class="bg-[#FF007F] text-white font-semibold py-2 px-4 rounded-full">MongoDB</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="importancia" class="content-section">
+                <h2 class="text-3xl font-bold text-[#FF007F] mb-6">Importancia de las Bases de Datos</h2>
+                <p class="mb-8 text-lg text-gray-400">Para concluir, esta sección resume por qué las bases de datos son fundamentales en el mundo moderno. Desde la toma de decisiones en negocios hasta la investigación científica, su impacto es vasto y profundo, permitiéndonos almacenar, organizar y acceder a la información de manera eficiente.</p>
+                <div class="bg-[#2B2B3B] p-8 rounded-xl shadow-sm border border-gray-700">
+                    <h3 class="text-2xl font-semibold text-center mb-6 text-[#00FFFF]">Impacto en Diversos Campos</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center text-[#E0E0E0]">
+                        <div class="bg-gray-800 p-4 rounded-lg border">
+                            <h4 class="font-semibold">Educación</h4>
+                            <p class="text-sm text-gray-400">Gestión de estudiantes</p>
+                        </div>
+                        <div class="bg-gray-800 p-4 rounded-lg border">
+                            <h4 class="font-semibold">Salud</h4>
+                            <p class="text-sm text-gray-400">Historiales médicos</p>
+                        </div>
+                        <div class="bg-gray-800 p-4 rounded-lg border">
+                            <h4 class="font-semibold">Comercio</h4>
+                            <p class="text-sm text-gray-400">Análisis de ventas</p>
+                        </div>
+                        <div class="bg-gray-800 p-4 rounded-lg border">
+                            <h4 class="font-semibold">Investigación</h4>
+                            <p class="text-sm text-gray-400">Análisis de datos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const navLinks = document.querySelectorAll('.nav-link');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            function updateActiveState() {
+                let hash = window.location.hash || '#conceptos';
+
+                navLinks.forEach(link => {
+                    if (link.getAttribute('href') === hash) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+
+                contentSections.forEach(section => {
+                    if ('#' + section.id === hash) {
+                        section.classList.add('active');
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    window.location.hash = this.getAttribute('href');
+                });
+            });
+
+            window.addEventListener('hashchange', updateActiveState);
+            updateActiveState();
+
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            const timelineContentDisplay = document.getElementById('timeline-content-display');
+            timelineItems.forEach(item => {
+                const button = item.querySelector('button');
+                button.addEventListener('click', () => {
+                    const contentId = item.getAttribute('data-content');
+                    const content = document.getElementById(contentId).innerHTML;
+                    timelineContentDisplay.innerHTML = content;
+
+                    timelineItems.forEach(i => i.querySelector('button').classList.remove('ring-2', 'ring-offset-2', 'ring-[#00FFFF]'));
+                    button.classList.add('ring-2', 'ring-offset-2', 'ring-[#00FFFF]');
+                });
+            });
+
+            let qualityChart;
+            let isHighQuality = true;
+            const qualityData = {
+                labels: ['Completitud', 'Credibilidad', 'Precisión', 'Consistencia', 'Interpretabilidad'],
+                datasets: [
+                    {
+                        label: 'Alta Calidad',
+                        data: [9, 8, 9, 8, 7],
+                        backgroundColor: 'rgba(0, 255, 255, 0.2)',
+                        borderColor: 'rgba(0, 255, 255, 1)',
+                        pointBackgroundColor: 'rgba(0, 255, 255, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(0, 255, 255, 1)',
+                    },
+                    {
+                        label: 'Baja Calidad',
+                        data: [4, 3, 5, 2, 5],
+                        backgroundColor: 'rgba(255, 0, 127, 0.2)',
+                        borderColor: 'rgba(255, 0, 127, 1)',
+                        pointBackgroundColor: 'rgba(255, 0, 127, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(255, 0, 127, 1)',
+                    }
+                ]
+            };
+
+            function createOrUpdateChart() {
+                const ctx = document.getElementById('qualityChart').getContext('2d');
+                if (qualityChart) {
+                    qualityChart.destroy();
+                }
+                
+                const activeDataset = isHighQuality ? qualityData.datasets[0] : qualityData.datasets[1];
+
+                qualityChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: qualityData.labels,
+                        datasets: [activeDataset]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 10,
+                                grid: { color: '#4A156B' },
+                                angleLines: { color: '#4A156B' },
+                                pointLabels: { font: { size: 12 }, color: '#E0E0E0' },
+                                ticks: { // Se han añadido estas opciones para personalizar el fondo de los números
+                                    color: '#E0E0E0',
+                                    backdropColor: '#2B2B3B',
+                                    showLabelBackdrop: true,
+                                    backdropPaddingX: 4,
+                                    backdropPaddingY: 2,
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                labels: { color: '#E0E0E0' }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const toggleBtn = document.getElementById('toggleQualityBtn');
+            toggleBtn.addEventListener('click', () => {
+                isHighQuality = !isHighQuality;
+                toggleBtn.textContent = isHighQuality ? 'Cambiar a Calidad Baja' : 'Cambiar a Calidad Alta';
+                createOrUpdateChart();
+            });
+            
+            const qualitySectionObserver = new IntersectionObserver((entries) => {
+                if(entries[0].isIntersecting){
+                    createOrUpdateChart();
+                    qualitySectionObserver.unobserve(document.getElementById('calidad'));
+                }
+            }, { threshold: 0.1 });
+
+            qualitySectionObserver.observe(document.getElementById('calidad'));
+        });
+    </script>
+</body>
+</html>
